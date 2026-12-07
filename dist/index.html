@@ -1,25 +1,60 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<title>deeeznuts.me — Software & experiments</title>
-<link rel="icon" href="assets/favicon.png">
-<link rel="stylesheet" href="style.css">
-<script type="module" src="script.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Software and experiments by deeeznuts.me.">
+  <title>deeeznuts.me — Software &amp; experiments</title>
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="orbit-room.js" defer></script>
 </head>
 <body>
-<main>
-<div class="data" aria-hidden="true">Local time<br><time></time><br><span id="position"></span></div>
-<div class="scene">
-<canvas role="img" aria-label="A man seated using a laptop in a red 3D point cloud"></canvas>
-</div>
-<footer>
-<h1>deeeznuts.me</h1> <span> / Software &amp; experiments</span>
-<p>Building <a href="/knitt/">Knitt</a> &amp; <button aria-controls="moon" aria-expanded="false">Moon</button></p>
-<a href="https://github.com/darthnihilus01">GitHub ↗</a>
-<aside id="moon" hidden>Moon is my Linux browser experiment with vertical tabs and local voice search.</aside>
-</footer>
-</main>
-</body></html>
+  <a class="skip" href="#about">Skip to profile</a>
+  <header class="topbar">
+    <a href="#top" aria-label="deeeznuts.me home">DEEEZNUTS<span>.ME</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#projects">Projects</a>
+      <a href="https://github.com/darthnihilus01">GitHub ↗</a>
+    </nav>
+  </header>
+  <main id="top">
+    <section class="opening" aria-label="Explore the site">
+      <div class="field">
+        <a class="object memory" href="/knitt/" aria-label="Explore Knitt">
+          <span class="float chip"><i></i><i></i><i></i></span>
+          <span class="object-label">Knitt ↗</span>
+        </a>
+        <a class="object glow" href="#moon" aria-label="Explore Moon">
+          <span class="float halo"></span>
+          <span class="object-label">Moon ↓</span>
+        </a>
+        <a class="object profile" href="#about" aria-label="Read about deeeznuts.me">
+          <canvas class="float planet" width="39" height="39" aria-hidden="true"></canvas>
+          <span class="object-label">About ↓</span>
+        </a>
+        <a class="explore" href="#about">Scroll to explore <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+    <section class="chapter about" id="about">
+      <h1>I build software and follow ideas down rabbit holes.</h1>
+      <p>Right now I’m exploring how coding agents carry context between sessions and what a calmer browser could feel like.</p>
+    </section>
+    <section class="chapter projects" id="projects" aria-labelledby="project-heading">
+      <h2 id="project-heading">Projects</h2>
+      <div class="project-list">
+        <article class="project">
+          <h3><a href="/knitt/">Knitt ↗</a></h3>
+          <p>Shared memory that lets coding agents pick up where they left off.</p>
+        </article>
+        <article class="project" id="moon">
+          <h3>Moon</h3>
+          <p>A Linux browser experiment with vertical tabs and local voice search.</p>
+          <details><summary>Build notes</summary><p>Built with Rust, Tauri, and WebKitGTK. The voice search prototype uses Whisper for local transcription.</p></details>
+        </article>
+      </div>
+      <a class="index-link" href="#top">Back to top ↑</a>
+    </section>
+  </main>
+</body>
+</html>
