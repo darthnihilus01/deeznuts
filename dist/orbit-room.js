@@ -146,22 +146,57 @@ reducedMotion.addEventListener('change', syncMotion);
 window.addEventListener('resize', measureScene);
 
 
-const moonCard = document.querySelector('.moon-card');
-let moonTrigger;
-let moonScrollPosition;
-document.querySelectorAll('[data-open-moon]').forEach(link => {
+const aboutCard = document.querySelector('.about-card');
+const projectCards = {about: aboutCard, moon: document.querySelector('.moon-card')};
+const aboutLoading = aboutCard.querySelector('.about-loading');
+const aboutBody = aboutCard.querySelector('.about-body');
+const aboutStatus = aboutCard.querySelector('.about-status-text');
+let activeCard;
+let cardTrigger;
+let cardScrollPosition;
+
+function setAboutLoading(loading) {
+  aboutLoading.hidden = !loading;
+  aboutBody.hidden = loading;
+  aboutStatus.textContent = loading ? 'Loading…' : 'Done';
+}
+
+aboutCard.querySelector('.about-load-fill').addEventListener('animationend', () => setAboutLoading(false));
+reducedMotion.addEventListener('change', () => {
+  if (reducedMotion.matches) setAboutLoading(false);
+});
+
+for (const link of document.querySelectorAll('[data-open-card]')) {
   link.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const card = projectCards[link.dataset.openCard];
+    if (typeof card.showModal !== 'function') return;
     event.preventDefault();
-    moonTrigger = link;
-    moonScrollPosition = window.scrollY;
-    moonCard.showModal();
+
+    const previousCard = activeCard;
+    if (!previousCard) {
+      cardTrigger = link;
+      cardScrollPosition = window.scrollY;
+    }
+    activeCard = card;
+    previousCard?.close();
+
+    if (card === aboutCard) {
+      setAboutLoading(!reducedMotion.matches);
+      aboutCard.querySelector('.about-viewport').scrollTop = 0;
+    }
+    card.showModal();
   });
-});
-moonCard.addEventListener('click', event => {
-  if (event.target === moonCard) moonCard.close();
-});
-moonCard.addEventListener('close', () => {
-  moonTrigger.focus({preventScroll: true});
-  window.scrollTo({top: moonScrollPosition, behavior: 'instant'});
-});
+}
+
+for (const card of Object.values(projectCards)) {
+  card.addEventListener('click', event => {
+    if (event.target === card) card.close();
+  });
+  card.addEventListener('close', () => {
+    if (card !== activeCard || card.open) return;
+    activeCard = undefined;
+    cardTrigger.focus({preventScroll: true});
+    window.scrollTo({top: cardScrollPosition, behavior: 'instant'});
+  });
+}

@@ -12,7 +12,7 @@
 <body>
   <a class="skip" href="#about">Skip to profile</a>
   <header class="topbar">
-    <a href="#top" aria-label="deeeznuts.me home">DEEEZNUTS<span>.ME</span></a>
+    <a class="site-logo" href="#top" aria-label="deeeznuts.me home"><img src="assets/favicon.png" width="75" height="70" alt=""></a>
     <nav aria-label="Main navigation">
       <a href="#projects">Projects</a>
       <a href="https://github.com/darthnihilus01">GitHub ↗</a>
@@ -25,16 +25,16 @@
           <span class="float chip"><i></i><i></i><i></i></span>
           <span class="object-label">Knitt ↗</span>
         </a>
-        <a class="object glow" data-depth=".86" href="#moon" data-open-moon aria-haspopup="dialog" aria-label="Explore Moon">
+        <a class="object glow" data-depth=".86" href="#moon" data-open-card="moon" aria-haspopup="dialog" aria-label="Explore Moon">
           <span class="float halo"></span>
           <span class="object-label">Moon ↗</span>
         </a>
-        <a class="object profile" data-depth="1.55" href="#about" aria-label="Read about deeeznuts.me">
+        <a class="object profile" data-depth="1.55" href="#about" data-open-card="about" aria-haspopup="dialog" aria-label="About me">
           <span class="float floppy" aria-hidden="true">
             <span class="floppy-shutter"></span>
             <span class="floppy-label">about me</span>
           </span>
-          <span class="object-label">About ↓</span>
+          <span class="object-label">About ↗</span>
         </a>
         <div class="object artifact stone" data-depth="1.82" aria-hidden="true"><span class="float"></span></div>
         <div class="object artifact foil" data-depth="2.11" aria-hidden="true"><span class="float"></span></div>
@@ -59,13 +59,57 @@
           <p>Shared memory that lets coding agents pick up where they left off.</p>
         </article>
         <article class="project" id="moon">
-          <h3><a href="#moon" data-open-moon aria-haspopup="dialog">Moon ↗</a></h3>
+          <h3><a href="#moon" data-open-card="moon" aria-haspopup="dialog">Moon ↗</a></h3>
           <p>A Linux browser experiment with vertical tabs and local voice search.</p>
         </article>
       </div>
       <a class="index-link" href="#top">Back to top ↑</a>
     </section>
   </main>
+  <dialog class="about-card" aria-labelledby="about-card-title">
+    <header class="about-titlebar">
+      <h2 id="about-card-title"><span aria-hidden="true">▣</span> about-me.html</h2>
+      <form method="dialog">
+        <button class="about-close" type="submit" aria-label="Close About me" autofocus>×</button>
+      </form>
+    </header>
+    <div class="about-address"><span>Address</span><span>deeeznuts.me/#about</span></div>
+    <div class="about-viewport">
+      <div class="about-loading" hidden>
+        <p role="status">Opening about-me.html…</p>
+        <div class="about-progress" aria-hidden="true"><span class="about-load-fill"></span></div>
+      </div>
+      <div class="about-body">
+        <div class="about-lead">
+          <div class="about-introduction">
+            <h3>Hi, I’m the person behind deeeznuts.me.</h3>
+            <p>I build software and follow ideas down rabbit holes. This is where I keep the projects and experiments I make along the way.</p>
+            <p>Right now I’m exploring how coding agents pick up where they left off, and what a calmer browser could feel like.</p>
+          </div>
+          <figure class="about-doodle">
+            <img src="assets/stick-programmer.webp" width="480" height="380" alt="A stick figure sitting with a laptop balanced on a stack of books." loading="lazy">
+          </figure>
+        </div>
+        <section class="about-work" aria-labelledby="about-work-title">
+          <h4 id="about-work-title">On my workbench</h4>
+          <div class="about-projects">
+            <article>
+              <h5><a href="/knitt/">Knitt ↗</a></h5>
+              <p>Shared memory that helps coding agents continue from one session to the next.</p>
+            </article>
+            <article>
+              <h5><a href="#moon" data-open-card="moon" aria-haspopup="dialog">Moon ↗</a></h5>
+              <p>A Linux browser experiment with vertical tabs and on-device voice search.</p>
+            </article>
+          </div>
+        </section>
+      </div>
+    </div>
+    <footer class="about-statusbar">
+      <span class="about-status"><span aria-hidden="true"></span><span class="about-status-text">Done</span></span>
+      <a href="https://github.com/darthnihilus01">GitHub ↗</a>
+    </footer>
+  </dialog>
   <dialog class="moon-card" aria-labelledby="moon-card-title">
     <div class="moon-card-content">
       <form method="dialog">
