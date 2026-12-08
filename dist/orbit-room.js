@@ -152,11 +152,7 @@ window.addEventListener('resize', measureScene);
 
 const aboutCard = document.querySelector('.about-card');
 const knitCard = document.querySelector('.knit-card');
-const projectCards = {
-  about: aboutCard,
-  knit: knitCard,
-  moon: document.querySelector('.moon-card')
-};
+const projectCards = {about: aboutCard, knit: knitCard};
 const aboutLoading = aboutCard.querySelector('.about-loading');
 const aboutBody = aboutCard.querySelector('.about-body');
 const aboutQuick = aboutCard.querySelector('.about-quick');

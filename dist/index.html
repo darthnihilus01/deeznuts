@@ -6,8 +6,8 @@
   <meta name="description" content="Software and experiments by deeeznuts.me.">
   <title>deeeznuts.me — Software &amp; experiments</title>
   <link rel="icon" href="assets/favicon.png">
-  <link rel="stylesheet" href="style.css?v=knit-unfold">
-  <script src="orbit-room.js?v=knit-unfold" defer></script>
+  <link rel="stylesheet" href="style.css?v=ambient-moon">
+  <script src="orbit-room.js?v=ambient-moon" defer></script>
   <script src="github-contributions.js" defer></script>
 </head>
 <body>
@@ -26,10 +26,9 @@
           <span class="float chip"><i></i><i></i><i></i></span>
           <span class="object-label">Knitt ↗</span>
         </a>
-        <a class="object glow" data-depth="1.22" href="#moon" data-open-card="moon" aria-haspopup="dialog" aria-label="Explore Moon">
+        <div class="object glow" data-depth="1.22" aria-hidden="true">
           <span class="float halo"></span>
-          <span class="object-label">Moon ↗</span>
-        </a>
+        </div>
         <a class="object profile" data-depth="1.55" href="#about" data-open-card="about" aria-haspopup="dialog" aria-label="About me">
           <span class="float floppy" aria-hidden="true">
             <span class="floppy-shutter"></span>
@@ -65,7 +64,7 @@
           <p>Shared memory that lets coding agents pick up where they left off.</p>
         </article>
         <article class="project" id="moon">
-          <h3><a href="#moon" data-open-card="moon" aria-haspopup="dialog">Moon ↗</a></h3>
+          <h3>Moon</h3>
           <p>A Linux browser experiment with vertical tabs and local voice search.</p>
         </article>
       </div>
@@ -157,30 +156,6 @@
       <form method="dialog">
         <button class="project-dialog-close" type="submit" aria-label="Close Knit details" autofocus>×</button>
       </form>
-    </div>
-  </dialog>
-  <dialog class="project-dialog moon-card" aria-labelledby="moon-card-title">
-    <div class="project-dialog-content">
-      <form method="dialog">
-        <button class="project-dialog-close" type="submit" aria-label="Close Moon details" autofocus>×</button>
-      </form>
-      <h2 id="moon-card-title">Moon</h2>
-      <p class="moon-summary">An experimental Linux browser with vertical tabs and on-device voice search.</p>
-      <div class="moon-gallery">
-        <figure>
-          <img src="assets/moon-new-tab.webp" width="1000" height="683" alt="Dark Moon new-tab mockup with a vertical tab sidebar and a central search field." loading="lazy">
-          <figcaption>Vertical tabs · Early mockup</figcaption>
-        </figure>
-        <figure>
-          <img src="assets/moon-voice-concept.webp" width="900" height="600" alt="Concept for Moon’s voice search with a violet waveform and a microphone control." loading="lazy">
-          <figcaption>Voice search · Concept image</figcaption>
-        </figure>
-      </div>
-      <p>Tabs live in a sidebar, where you can pin the ones you reach for often. Hold to talk and Moon transcribes your query locally with Whisper.</p>
-      <details>
-        <summary>Build notes</summary>
-        <p>The desktop prototype uses Rust, Tauri, and WebKitGTK.</p>
-      </details>
     </div>
   </dialog>
 </body>
