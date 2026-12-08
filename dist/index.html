@@ -6,8 +6,9 @@
   <meta name="description" content="Software and experiments by deeeznuts.me.">
   <title>deeeznuts.me — Software &amp; experiments</title>
   <link rel="icon" href="assets/favicon.png">
-  <link rel="stylesheet" href="style.css?v=4532e61">
-  <script src="orbit-room.js?v=4532e61" defer></script>
+  <link rel="stylesheet" href="style.css?v=knit-unfold">
+  <script src="orbit-room.js?v=knit-unfold" defer></script>
+  <script src="github-contributions.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#about">Skip to profile</a>
@@ -21,11 +22,11 @@
   <main id="top">
     <section class="opening" aria-label="Explore the site">
       <div class="field">
-        <a class="object memory" data-depth="1.22" href="/knitt/" aria-label="Explore Knitt">
+        <a class="object memory" data-depth=".86" href="https://knit.deeeznuts.me/" data-open-card="knit" aria-haspopup="dialog" aria-label="Explore Knitt">
           <span class="float chip"><i></i><i></i><i></i></span>
           <span class="object-label">Knitt ↗</span>
         </a>
-        <a class="object glow" data-depth=".86" href="#moon" data-open-card="moon" aria-haspopup="dialog" aria-label="Explore Moon">
+        <a class="object glow" data-depth="1.22" href="#moon" data-open-card="moon" aria-haspopup="dialog" aria-label="Explore Moon">
           <span class="float halo"></span>
           <span class="object-label">Moon ↗</span>
         </a>
@@ -48,14 +49,19 @@
       </div>
     </section>
     <section class="chapter about" id="about">
-      <h1>I build software and follow ideas down rabbit holes.</h1>
-      <p>Right now I’m exploring how coding agents carry context between sessions and what a calmer browser could feel like.</p>
+      <h1>Hey, I'm Ramanand!</h1>
+      <p>I'm usually working on something, figuring out how something works, or going down a rabbit hole that I probably didn't need to go down.</p>
+      <p>I spend a lot of time building software, experimenting with ideas, and occasionally getting carried away with projects. Outside of that, I'm into F1, physics, engineering, space, and pretty much anything that catches my curiosity.</p>
+      <p>I also have a habit of starting new things before finishing the old ones.</p>
+      <p>Anyway, this is my little corner of the internet. You'll find some things I've built, some things I'm exploring, and few thing that i have left incomplete :')</p>
+      <p>Have a look around!</p>
+      <p>P.S. I go by ‘Tinchu’ (preferred) ’cause Ramanand has too many syllables.</p>
     </section>
     <section class="chapter projects" id="projects" aria-labelledby="project-heading">
       <h2 id="project-heading">Projects</h2>
       <div class="project-list">
         <article class="project">
-          <h3><a href="/knitt/">Knitt ↗</a></h3>
+          <h3><a href="https://knit.deeeznuts.me/" data-open-card="knit" aria-haspopup="dialog">Knitt ↗</a></h3>
           <p>Shared memory that lets coding agents pick up where they left off.</p>
         </article>
         <article class="project" id="moon">
@@ -86,38 +92,77 @@
       <div class="about-body">
         <div class="about-lead">
           <div class="about-introduction">
-            <h3>Hi, I’m the person behind deeeznuts.me.</h3>
-            <p>I build software and follow ideas down rabbit holes. This is where I keep the projects and experiments I make along the way.</p>
-            <p>Right now I’m exploring how coding agents pick up where they left off, and what a calmer browser could feel like.</p>
+            <h3>Hey, I'm Ramanand!</h3>
+            <p>I'm usually working on something, figuring out how something works, or going down a rabbit hole that I probably didn't need to go down.</p>
+            <p>I spend a lot of time building software, experimenting with ideas, and occasionally getting carried away with projects. Outside of that, I'm into F1, physics, engineering, space, and pretty much anything that catches my curiosity.</p>
+            <p>I also have a habit of starting new things before finishing the old ones.</p>
+            <p>I love open source. I'm an open-sorcerer.</p>
+            <p>Anyway, this is my little corner of the internet. You'll find some things I've built, some things I'm exploring, and few thing that i have left incomplete :')</p>
+            <p>Have a look around!</p>
+            <p>P.S. I go by ‘Tinchu’ (preferred) ’cause Ramanand has too many syllables.</p>
           </div>
-          <figure class="about-doodle">
-            <img src="assets/stick-programmer.webp" width="480" height="380" alt="A stick figure sitting with a laptop balanced on a stack of books." loading="lazy">
-          </figure>
+          <div class="about-aside">
+            <figure class="about-doodle">
+              <img src="assets/stick-programmer.webp" width="480" height="380" alt="A stick figure sitting with a laptop balanced on a stack of books." loading="lazy">
+            </figure>
+            <div class="about-contributions"></div>
+          </div>
         </div>
-        <section class="about-work" aria-labelledby="about-work-title">
-          <h4 id="about-work-title">On my workbench</h4>
-          <div class="about-projects">
-            <article>
-              <h5><a href="/knitt/">Knitt ↗</a></h5>
-              <p>Shared memory that helps coding agents continue from one session to the next.</p>
-            </article>
-            <article>
-              <h5><a href="#moon" data-open-card="moon" aria-haspopup="dialog">Moon ↗</a></h5>
-              <p>A Linux browser experiment with vertical tabs and on-device voice search.</p>
-            </article>
-          </div>
-        </section>
       </div>
+      <section class="about-body about-quick" id="about-quick" hidden>
+        <div class="about-lead">
+          <div class="about-introduction">
+            <h3 tabindex="-1">ME IN 10 SECONDS</h3>
+            <p>Hey since you have a REALLY low attention span this is me in 10 seconds</p>
+            <ol>
+              <li>I'm Ram</li>
+              <li>I build tools (mainly software) which eases my day to day life and potentially also helps others</li>
+              <li>I'm an <strong>experimentalist (i wish i was the mentalist)</strong></li>
+              <li>I love open source. I'm an open-sorcerer.</li>
+              <li>Currently working on startups: Weave &amp; Knit &amp; Trace</li>
+              <li>I only ship on Fri Sat Sun</li>
+              <li>Notable Achievements: 300+ Hours on CS2, Town Hall 15 in COC, Bronze rank in Valorant</li>
+            </ol>
+            <p>Have a look around to get to know more about me :)</p>
+          </div>
+          <div class="about-aside">
+            <figure class="about-doodle">
+              <img src="assets/stick-relaxed.webp" width="480" height="380" alt="A relaxed stick figure with closed eyes beside a green smiley, with low cortisol written in cursive above them." loading="lazy">
+            </figure>
+            <div class="about-contributions"></div>
+          </div>
+        </div>
+      </section>
     </div>
     <footer class="about-statusbar">
-      <span class="about-status"><span aria-hidden="true"></span><span class="about-status-text">Done</span></span>
+      <a class="about-view-link" href="#about-quick">Low attention span!!!!</a>
       <a href="https://github.com/darthnihilus01">GitHub ↗</a>
     </footer>
   </dialog>
-  <dialog class="moon-card" aria-labelledby="moon-card-title">
-    <div class="moon-card-content">
+  <template id="about-contributions-template">
+    <a href="https://github.com/darthnihilus01">GitHub contributions ↗</a>
+    <div class="contribution-grid" role="img" hidden></div>
+    <p class="contribution-summary" hidden></p>
+  </template>
+  <dialog class="project-dialog knit-card" aria-labelledby="knit-card-title">
+    <div class="project-dialog-content">
+      <div class="knit-card-chip" aria-hidden="true">
+        <span class="chip"><i></i><i></i><i></i></span>
+      </div>
+      <h2 id="knit-card-title">KNIT</h2>
+      <div class="knit-card-panel">
+        <p>Shared memory that lets coding agents pick up where they left off.</p>
+        <a class="knit-card-link" href="https://knit.deeeznuts.me/">Visit Knitt ↗</a>
+      </div>
       <form method="dialog">
-        <button class="moon-close" type="submit" aria-label="Close Moon details" autofocus>×</button>
+        <button class="project-dialog-close" type="submit" aria-label="Close Knit details" autofocus>×</button>
+      </form>
+    </div>
+  </dialog>
+  <dialog class="project-dialog moon-card" aria-labelledby="moon-card-title">
+    <div class="project-dialog-content">
+      <form method="dialog">
+        <button class="project-dialog-close" type="submit" aria-label="Close Moon details" autofocus>×</button>
       </form>
       <h2 id="moon-card-title">Moon</h2>
       <p class="moon-summary">An experimental Linux browser with vertical tabs and on-device voice search.</p>

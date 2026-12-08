@@ -1,6 +1,7 @@
 const field = document.querySelector('.field');
 const opening = document.querySelector('.opening');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const knitChip = field.querySelector('.memory');
 const objects = Array.from(field.querySelectorAll('[data-depth]'), element => ({
   element,
   depth: Number(element.dataset.depth)
@@ -45,6 +46,7 @@ function measureScene() {
 
 function projectScene(travel) {
   const progress = travel * (objects.length + 1);
+  knitChip.inert = progress < .73 || progress > 1.12;
   const step = Math.floor(progress);
   const previous = objects[step - 1];
   const next = objects[step];
@@ -102,6 +104,7 @@ function render(timestamp) {
     field.style.setProperty('--travel', cameraTravel);
     projectScene(cameraTravel);
   } else {
+    knitChip.inert = true;
     cameraTravel = target;
     cameraVelocity = 0;
   }
@@ -128,6 +131,7 @@ field.addEventListener('pointerleave', () => { targetX = 0; targetY = 0; });
 
 function syncMotion() {
   cancelAnimationFrame(frameId);
+  knitChip.inert = !reducedMotion.matches;
   if (reducedMotion.matches) {
     field.style.removeProperty('--travel');
     for (const {element} of objects) element.removeAttribute('style');
@@ -147,25 +151,48 @@ window.addEventListener('resize', measureScene);
 
 
 const aboutCard = document.querySelector('.about-card');
-const projectCards = {about: aboutCard, moon: document.querySelector('.moon-card')};
+const knitCard = document.querySelector('.knit-card');
+const projectCards = {
+  about: aboutCard,
+  knit: knitCard,
+  moon: document.querySelector('.moon-card')
+};
 const aboutLoading = aboutCard.querySelector('.about-loading');
 const aboutBody = aboutCard.querySelector('.about-body');
-const aboutStatus = aboutCard.querySelector('.about-status-text');
+const aboutQuick = aboutCard.querySelector('.about-quick');
+const aboutViewLink = aboutCard.querySelector('.about-view-link');
+const aboutViewport = aboutCard.querySelector('.about-viewport');
 const aboutLoadMessage = aboutLoading.querySelector('[role="status"]');
 let aboutEntrance;
+let knitEntrance;
 let activeCard;
 let cardTrigger;
 let cardScrollPosition;
 
 function setAboutLoading(loading) {
   aboutLoading.hidden = !loading;
-  aboutBody.hidden = loading;
-  aboutStatus.textContent = loading ? 'Loading…' : 'Done';
+  aboutBody.hidden = loading || !aboutQuick.hidden;
+  aboutViewLink.hidden = loading;
   if (loading) {
     aboutLoading.dataset.stage = 'insert';
     aboutLoadMessage.textContent = 'Inserting disk into A:…';
   }
 }
+
+function showQuickBio(quick) {
+  aboutQuick.hidden = !quick;
+  aboutBody.hidden = quick;
+  aboutViewport.scrollTop = 0;
+  aboutViewLink.textContent = quick ? '← Full bio' : 'Low attention span!!!!';
+  aboutViewLink.href = quick ? '#about' : '#about-quick';
+}
+
+aboutViewLink.addEventListener('click', event => {
+  event.preventDefault();
+  const quick = aboutQuick.hidden;
+  showQuickBio(quick);
+  if (quick) aboutQuick.querySelector('h3').focus({preventScroll: true});
+});
 
 function unfoldAbout(shutter) {
   const bounds = aboutCard.getBoundingClientRect();
@@ -179,6 +206,20 @@ function unfoldAbout(shutter) {
   ], {duration: 500, easing: 'cubic-bezier(.22,.71,.33,1)'});
 }
 
+function liftKnitChip(source) {
+  const chip = knitCard.querySelector('.knit-card-chip');
+  chip.getAnimations().forEach(animation => animation.cancel());
+  const target = chip.querySelector('.chip').getBoundingClientRect();
+  const x = source.left + source.width / 2 - (target.left + target.width / 2);
+  const y = source.top + source.height / 2 - (target.top + target.height / 2);
+  const scale = source.width / target.width;
+  knitEntrance = chip.animate([
+    {transform: `translate(${x}px, ${y}px) scale(${scale})`},
+    {transform: 'translateY(-7px) scale(1.025)', offset: .82},
+    {transform: 'none'}
+  ], {duration: 460, easing: 'cubic-bezier(.2,.72,.3,1)'});
+}
+
 aboutLoading.querySelector('.about-drive-disk').addEventListener('animationend', () => {
   aboutLoading.dataset.stage = 'read';
   aboutLoadMessage.textContent = 'Spinning disk · reading about-me.html…';
@@ -187,6 +228,7 @@ aboutCard.querySelector('.about-load-fill').addEventListener('animationend', () 
 reducedMotion.addEventListener('change', () => {
   if (reducedMotion.matches) {
     aboutEntrance?.cancel();
+    knitEntrance?.cancel();
     setAboutLoading(false);
   }
 });
@@ -209,12 +251,17 @@ for (const link of document.querySelectorAll('[data-open-card]')) {
     const shutter = card === aboutCard && !reducedMotion.matches
       ? link.querySelector('.floppy-shutter').getBoundingClientRect()
       : null;
+    const chip = link === knitChip && !reducedMotion.matches
+      ? knitChip.querySelector('.chip').getBoundingClientRect()
+      : null;
     if (card === aboutCard) {
+      showQuickBio(false);
       setAboutLoading(Boolean(shutter));
-      aboutCard.querySelector('.about-viewport').scrollTop = 0;
     }
     card.showModal();
+    if (chip) window.scrollTo({top: cardScrollPosition, behavior: 'instant'});
     if (shutter) unfoldAbout(shutter);
+    if (chip) liftKnitChip(chip);
   });
 }
 
@@ -224,9 +271,15 @@ for (const card of Object.values(projectCards)) {
   });
   card.addEventListener('close', () => {
     if (card === aboutCard && !card.open) aboutEntrance?.cancel();
+    if (card === knitCard && !card.open) knitEntrance?.cancel();
     if (card !== activeCard || card.open) return;
     activeCard = undefined;
-    cardTrigger.focus({preventScroll: true});
     window.scrollTo({top: cardScrollPosition, behavior: 'instant'});
+    if (cardTrigger === knitChip && !reducedMotion.matches) {
+      cameraTravel = scrollTarget();
+      cameraVelocity = 0;
+      projectScene(cameraTravel);
+    }
+    cardTrigger.focus({preventScroll: true});
   });
 }
