@@ -21,18 +21,29 @@
   <main id="top">
     <section class="opening" aria-label="Explore the site">
       <div class="field">
-        <a class="object memory" href="/knitt/" aria-label="Explore Knitt">
+        <a class="object memory" data-depth="1.22" href="/knitt/" aria-label="Explore Knitt">
           <span class="float chip"><i></i><i></i><i></i></span>
           <span class="object-label">Knitt ↗</span>
         </a>
-        <a class="object glow" href="#moon" aria-label="Explore Moon">
+        <a class="object glow" data-depth=".86" href="#moon" data-open-moon aria-haspopup="dialog" aria-label="Explore Moon">
           <span class="float halo"></span>
-          <span class="object-label">Moon ↓</span>
+          <span class="object-label">Moon ↗</span>
         </a>
-        <a class="object profile" href="#about" aria-label="Read about deeeznuts.me">
-          <canvas class="float planet" width="39" height="39" aria-hidden="true"></canvas>
+        <a class="object profile" data-depth="1.55" href="#about" aria-label="Read about deeeznuts.me">
+          <span class="float floppy" aria-hidden="true">
+            <span class="floppy-shutter"></span>
+            <span class="floppy-label">about me</span>
+          </span>
           <span class="object-label">About ↓</span>
         </a>
+        <div class="object artifact stone" data-depth="1.82" aria-hidden="true"><span class="float"></span></div>
+        <div class="object artifact foil" data-depth="2.11" aria-hidden="true"><span class="float"></span></div>
+        <div class="object artifact pearl" data-depth="2.46" aria-hidden="true"><span class="float"></span></div>
+        <div class="object artifact twin" data-depth="2.86" aria-hidden="true"><span class="float"></span></div>
+        <div class="object artifact flare" data-depth="3.13" aria-hidden="true"><span class="float"></span></div>
+        <div class="object artifact shard" data-depth="3.44" aria-hidden="true"><span class="float"></span></div>
+        <div class="object artifact cobalt" data-depth="3.8" aria-hidden="true"><span class="float"></span></div>
+        <div class="object artifact afterglow" data-depth="4.17" aria-hidden="true"><span class="float"></span></div>
         <a class="explore" href="#about">Scroll to explore <span aria-hidden="true">↓</span></a>
       </div>
     </section>
@@ -48,13 +59,36 @@
           <p>Shared memory that lets coding agents pick up where they left off.</p>
         </article>
         <article class="project" id="moon">
-          <h3>Moon</h3>
+          <h3><a href="#moon" data-open-moon aria-haspopup="dialog">Moon ↗</a></h3>
           <p>A Linux browser experiment with vertical tabs and local voice search.</p>
-          <details><summary>Build notes</summary><p>Built with Rust, Tauri, and WebKitGTK. The voice search prototype uses Whisper for local transcription.</p></details>
         </article>
       </div>
       <a class="index-link" href="#top">Back to top ↑</a>
     </section>
   </main>
+  <dialog class="moon-card" aria-labelledby="moon-card-title">
+    <div class="moon-card-content">
+      <form method="dialog">
+        <button class="moon-close" type="submit" aria-label="Close Moon details" autofocus>×</button>
+      </form>
+      <h2 id="moon-card-title">Moon</h2>
+      <p class="moon-summary">An experimental Linux browser with vertical tabs and on-device voice search.</p>
+      <div class="moon-gallery">
+        <figure>
+          <img src="assets/moon-new-tab.webp" width="1000" height="683" alt="Dark Moon new-tab mockup with a vertical tab sidebar and a central search field." loading="lazy">
+          <figcaption>Vertical tabs · Early mockup</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/moon-voice-concept.webp" width="900" height="600" alt="Concept for Moon’s voice search with a violet waveform and a microphone control." loading="lazy">
+          <figcaption>Voice search · Concept image</figcaption>
+        </figure>
+      </div>
+      <p>Tabs live in a sidebar, where you can pin the ones you reach for often. Hold to talk and Moon transcribes your query locally with Whisper.</p>
+      <details>
+        <summary>Build notes</summary>
+        <p>The desktop prototype uses Rust, Tauri, and WebKitGTK.</p>
+      </details>
+    </div>
+  </dialog>
 </body>
 </html>
