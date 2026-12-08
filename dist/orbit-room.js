@@ -151,6 +151,8 @@ const projectCards = {about: aboutCard, moon: document.querySelector('.moon-card
 const aboutLoading = aboutCard.querySelector('.about-loading');
 const aboutBody = aboutCard.querySelector('.about-body');
 const aboutStatus = aboutCard.querySelector('.about-status-text');
+const aboutLoadMessage = aboutLoading.querySelector('[role="status"]');
+let aboutEntrance;
 let activeCard;
 let cardTrigger;
 let cardScrollPosition;
@@ -159,11 +161,34 @@ function setAboutLoading(loading) {
   aboutLoading.hidden = !loading;
   aboutBody.hidden = loading;
   aboutStatus.textContent = loading ? 'Loading…' : 'Done';
+  if (loading) {
+    aboutLoading.dataset.stage = 'insert';
+    aboutLoadMessage.textContent = 'Inserting disk into A:…';
+  }
 }
 
+function unfoldAbout(shutter) {
+  const bounds = aboutCard.getBoundingClientRect();
+  const x = shutter.left + shutter.width / 2 - (bounds.left + bounds.width / 2);
+  const y = shutter.top + shutter.height / 2 - (bounds.top + bounds.height / 2);
+  const scale = Math.max(.035, Math.min(.15, shutter.width / bounds.width));
+  aboutEntrance = aboutCard.animate([
+    {transform: `translate(${x}px, ${y}px) scale(${scale})`, opacity: .35, offset: 0},
+    {transform: `translate(${x * .12}px, ${y * .12}px) scale(1.023)`, opacity: 1, offset: .78},
+    {transform: 'none', opacity: 1}
+  ], {duration: 500, easing: 'cubic-bezier(.22,.71,.33,1)'});
+}
+
+aboutLoading.querySelector('.about-drive-disk').addEventListener('animationend', () => {
+  aboutLoading.dataset.stage = 'read';
+  aboutLoadMessage.textContent = 'Spinning disk · reading about-me.html…';
+});
 aboutCard.querySelector('.about-load-fill').addEventListener('animationend', () => setAboutLoading(false));
 reducedMotion.addEventListener('change', () => {
-  if (reducedMotion.matches) setAboutLoading(false);
+  if (reducedMotion.matches) {
+    aboutEntrance?.cancel();
+    setAboutLoading(false);
+  }
 });
 
 for (const link of document.querySelectorAll('[data-open-card]')) {
@@ -181,11 +206,15 @@ for (const link of document.querySelectorAll('[data-open-card]')) {
     activeCard = card;
     previousCard?.close();
 
+    const shutter = card === aboutCard && !reducedMotion.matches
+      ? link.querySelector('.floppy-shutter').getBoundingClientRect()
+      : null;
     if (card === aboutCard) {
-      setAboutLoading(!reducedMotion.matches);
+      setAboutLoading(Boolean(shutter));
       aboutCard.querySelector('.about-viewport').scrollTop = 0;
     }
     card.showModal();
+    if (shutter) unfoldAbout(shutter);
   });
 }
 
@@ -194,6 +223,7 @@ for (const card of Object.values(projectCards)) {
     if (event.target === card) card.close();
   });
   card.addEventListener('close', () => {
+    if (card === aboutCard && !card.open) aboutEntrance?.cancel();
     if (card !== activeCard || card.open) return;
     activeCard = undefined;
     cardTrigger.focus({preventScroll: true});
