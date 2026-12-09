@@ -59,6 +59,14 @@ body:has(.knit-card[open]) .memory .chip { opacity: 0; }
   border: 2px solid #69973e8c;
   box-shadow: inset 0 0 0 5px #e5ffc85c, inset 0 -10px 20px #46732147;
 }
+.memory .chip { position: relative; }
+.pet-grip {
+  position: absolute;
+  left: 73%;
+  bottom: 0;
+  pointer-events: none;
+}
+.floppy .pet-grip { left: auto; right: 0; bottom: 31%; }
 .floppy-shutter {
   position: absolute;
   inset: -2px 20% 53% 23%;
@@ -95,8 +103,158 @@ body:has(.knit-card[open]) .memory .chip { opacity: 0; }
   border-radius: 2px;
   background: #345c38;
 }
-.explore { position: absolute; right: clamp(18px, 3vw, 38px); bottom: 28px; font-size: 13px; display: flex; align-items: center; gap: 8px; opacity: calc(1 - var(--travel) * .55); }
+.explore { position: absolute; z-index: 2; right: clamp(18px, 3vw, 38px); bottom: 28px; font-size: 13px; display: flex; align-items: center; gap: 8px; opacity: calc(1 - var(--travel) * .55); }
 .explore span { display: grid; place-items: center; border: 1px solid #a2a4a1; border-radius: 50%; width: 28px; height: 28px; }
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url(assets/pixelify-sans.woff2) format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+.pet {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+}
+.pet-toggle {
+  position: relative;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 70px;
+  padding: 0;
+}
+.pet-toggle::before {
+  content: "";
+  position: absolute;
+  width: 48px;
+  height: 10px;
+  left: calc(50% - 24px);
+  bottom: 1px;
+  border-radius: 50%;
+  background: #211b2f30;
+  filter: blur(2px);
+  transform: translateY(var(--pet-lift, 0px)) scale(var(--pet-shadow-size, 1));
+  opacity: var(--pet-shadow-opacity, 1);
+  pointer-events: none;
+}
+.pet-cat {
+  position: relative;
+  --frame-width: 80px;
+  --frame-height: 60px;
+  width: var(--frame-width);
+  height: var(--frame-height);
+  background: url(assets/pixel-cat.png?v=groom) 0 calc(var(--sprite-row, 0) * var(--frame-height) * -1)
+    / calc(6 * var(--frame-width)) calc(9 * var(--frame-height)) no-repeat;
+  image-rendering: pixelated;
+}
+.pet[data-gaze="left"] .pet-cat { --sprite-row: 3; }
+.pet[data-gaze="right"] .pet-cat { --sprite-row: 4; }
+.pet[data-running] .pet-cat { --sprite-row: 1; }
+.pet[data-running][data-facing="left"] .pet-cat { scale: -1 1; }
+.pet-toggle[aria-expanded="true"] .pet-cat { --sprite-row: 2; }
+.pet[data-crouching] .pet-cat {
+  --sprite-row: 7;
+  transform-origin: center bottom;
+  transform: scale(1.09, .76);
+  transition: transform .11s ease-in;
+}
+.pet[data-jumping] .pet-cat {
+  --sprite-row: 7;
+  transform: scale(1.06, .98);
+}
+.pet[data-jumping][data-facing="left"] .pet-cat { scale: -1 1; }
+.pet[data-jumping][data-reaching] .pet-cat {
+  --sprite-row: 6;
+  scale: 1;
+  transform: none;
+}
+.pet[data-perched] .pet-cat {
+  --sprite-row: 6;
+  filter: drop-shadow(2px 3px 0 #211b2f42);
+  transform-origin: 50% 10px;
+}
+.pet[data-perched="right"] .pet-cat,
+.pet[data-reaching][data-jump-edge="right"] .pet-cat { rotate: -102deg; transform-origin: 42px 5px; }
+.pet[data-perched] .pet-toggle::before {
+  bottom: auto;
+  top: 9px;
+  width: 36px;
+  left: calc(50% - 18px);
+  height: 5px;
+}
+.pet[data-perched="right"] .pet-toggle::before { left: 29px; rotate: 76deg; }
+.pet-greeting {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: var(--pet-dialog-x, 0px);
+  width: var(--pet-dialog-width);
+  padding: 11px 14px;
+  border: 2px solid #211b2f;
+  background: #fff8e7;
+  color: #211b2f;
+  box-shadow: inset 0 0 0 2px #e0c9a8, 4px 4px 0 #211b2f;
+  font: 16px/1.2 "Pixelify Sans", monospace;
+  pointer-events: none;
+}
+.pet[data-bubble-below] .pet-greeting { bottom: auto; top: calc(100% + 4px); }
+.pet-greeting::after {
+  content: "";
+  position: absolute;
+  left: var(--pet-dialog-arrow, 30px);
+  bottom: -10px;
+  width: 14px;
+  height: 10px;
+  background: #211b2f;
+  clip-path: polygon(0 0,100% 0,100% 35%,76% 35%,76% 68%,58% 68%,58% 100%,42% 100%,42% 68%,24% 68%,24% 35%,0 35%);
+}
+.pet[data-bubble-below] .pet-greeting::after { bottom: auto; top: -10px; rotate: 180deg; }
+.pet-greeting strong { color: #47328c; font-size: 18px; }
+.pet-greeting p + p { margin-top: 6px; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pet:not([data-running], [data-jumping], [data-crouching], [data-perched]) .pet-toggle[aria-expanded="false"]:hover .pet-cat {
+    --sprite-row: 5;
+    animation-duration: .58s;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pet-cat { animation: pet-frames 3.8s steps(6) infinite; }
+  .pet[data-running] .pet-cat { animation-duration: .42s; }
+  .pet-toggle[aria-expanded="true"] .pet-cat { animation: pet-frames .75s steps(6); }
+  .pet[data-crouching] .pet-cat { animation: none; }
+  .pet[data-jumping] .pet-cat { animation: pet-frames .46s steps(6); }
+  .pet[data-reaching] .pet-cat { animation: none; }
+  .pet[data-perched] .pet-cat { animation: pet-frames 1.65s steps(6) infinite; }
+  .pet[data-landing="ground"] .pet-cat {
+    --sprite-row: 7;
+    transform-origin: center bottom;
+    animation: pet-land .23s ease-out;
+  }
+  .pet[data-landing="grip"] .pet-cat { animation: pet-catch .38s ease-out, pet-frames 1.65s steps(6) infinite; }
+  .pet[data-grooming] .pet-cat { --sprite-row: 8; animation: pet-groom 2.1s steps(6); }
+  .pet[data-grooming="left"] .pet-cat { scale: -1 1; }
+  .pet-greeting:not([hidden]) { animation: pet-dialog-in .16s steps(3) both; }
+}
+@keyframes pet-frames { to { background-position-x: calc(-6 * var(--frame-width)); } }
+@keyframes pet-groom { to { background-position-x: calc(-6 * var(--frame-width)); } }
+@keyframes pet-land {
+  0% { transform: scale(1.05, .93); }
+  30% { transform: scale(1.13, .8); }
+  72% { transform: scale(.98, 1.025); }
+}
+@keyframes pet-catch {
+  0% { transform: rotate(-9deg) scale(1, 1.13); }
+  36% { transform: rotate(7deg) scale(1, .95); }
+  69% { transform: rotate(-3deg); }
+}
+@keyframes pet-dialog-in {
+  from { opacity: 0; translate: 0 6px; }
+}
 .chapter { width: min(770px, calc(100% - 44px)); margin-inline: auto; }
 .about { min-height: 64svh; display: grid; align-content: center; gap: 24px; padding-bottom: 68px; }
 h1, h2, h3, p { margin: 0; }

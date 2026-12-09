@@ -108,6 +108,7 @@ function render(timestamp) {
     cameraTravel = target;
     cameraVelocity = 0;
   }
+  updatePetScene(timestamp);
   frameId = requestAnimationFrame(render);
 }
 
@@ -149,6 +150,342 @@ reducedMotion.addEventListener('change', syncMotion);
 
 window.addEventListener('resize', measureScene);
 
+
+const pet = document.querySelector('.pet');
+const petToggle = pet.querySelector('.pet-toggle');
+const petGreeting = pet.querySelector('.pet-greeting');
+const petGrips = Array.from(field.querySelectorAll('.pet-grip'));
+const petWelcomeKey = 'ram-cat-welcome-seen';
+const petMargin = 14;
+const petTop = 98;
+const petRestTime = 15000;
+const petRestVariation = 3500;
+let petPosition;
+let petRun;
+let petJump;
+let petGrip;
+let petApproachGrip;
+let lastPetGrip;
+let petRoamTimer;
+let petGroomTimer;
+let petWelcomeTimer;
+let petSpeechTimer;
+
+function boundPet(x, y) {
+  const maxX = Math.max(petMargin, field.clientWidth - petToggle.offsetWidth - petMargin);
+  const maxY = Math.max(petTop, field.clientHeight - petToggle.offsetHeight - petMargin);
+  return {x: Math.min(maxX, Math.max(petMargin, x)), y: Math.min(maxY, Math.max(petTop, y))};
+}
+
+function placePet(x, y) {
+  petPosition = {x, y};
+  pet.style.transform = `translate(${petPosition.x}px, ${petPosition.y}px)`;
+
+  const bubbleWidth = Math.min(258, field.clientWidth - petMargin * 2);
+  const catCenter = petPosition.x + petToggle.offsetWidth / 2;
+  const bubbleLeft = Math.min(field.clientWidth - petMargin - bubbleWidth, Math.max(petMargin, catCenter - bubbleWidth / 2));
+  pet.style.setProperty('--pet-dialog-width', bubbleWidth + 'px');
+  pet.style.setProperty('--pet-dialog-x', bubbleLeft - petPosition.x + 'px');
+  pet.style.setProperty('--pet-dialog-arrow', catCenter - bubbleLeft - 7 + 'px');
+  pet.toggleAttribute('data-bubble-below', petPosition.y < 178);
+}
+
+function stopPet() {
+  window.clearTimeout(petRoamTimer);
+  window.clearTimeout(petGroomTimer);
+  petRoamTimer = undefined;
+  pet.removeAttribute('data-grooming');
+  if (petJump) finishPetJump();
+  if (!petRun) return;
+  const petBounds = pet.getBoundingClientRect();
+  const fieldBounds = field.getBoundingClientRect();
+  petRun.cancel();
+  petRun = undefined;
+  pet.removeAttribute('data-running');
+  placePet(petBounds.left - fieldBounds.left, petBounds.top - fieldBounds.top);
+}
+
+function gripPosition(grip) {
+  const edge = grip.getBoundingClientRect();
+  const scene = field.getBoundingClientRect();
+  return {
+    x: edge.left - scene.left - petToggle.offsetWidth / 2 + (grip.dataset.side ? -2 : 5),
+    y: edge.top - scene.top - 9
+  };
+}
+
+function finishPetJump() {
+  petJump = undefined;
+  pet.removeAttribute('data-jumping');
+  pet.removeAttribute('data-crouching');
+  pet.removeAttribute('data-reaching');
+  pet.style.removeProperty('--pet-lift');
+  pet.style.removeProperty('--pet-shadow-size');
+  pet.style.removeProperty('--pet-shadow-opacity');
+}
+
+function jumpPet(destination, grip) {
+  const dropping = Boolean(petGrip && !grip);
+  const rise = petPosition.y - destination.y;
+  const height = dropping ? 5 : Math.max(24, rise + 25) + Math.random() * 18;
+  const gravity = 1500;
+  const up = Math.sqrt(2 * height / gravity);
+  const down = Math.sqrt(2 * Math.max(0, height - rise) / gravity);
+  petJump = {
+    from: petPosition,
+    destination,
+    grip,
+    launch: performance.now() + (dropping ? 70 : 145),
+    duration: 1000 * (up + down),
+    arc: gravity * (up + down) ** 2 / 2
+  };
+  pet.dataset.facing = destination.x < petPosition.x ? 'left' : 'right';
+  pet.dataset.jumpEdge = grip?.dataset.side || '';
+  pet.removeAttribute('data-landing');
+  if (!dropping) pet.setAttribute('data-crouching', '');
+}
+
+function updatePetScene(timestamp) {
+  updatePetVisibility();
+  if (pet.hidden) return;
+  if (petGrip) {
+    const {x, y} = gripPosition(petGrip);
+    placePet(x, y);
+  }
+  if (!petJump) return;
+  const {destination, grip, launch, duration, arc} = petJump;
+  if (timestamp < launch) return;
+  if (!pet.hasAttribute('data-jumping')) {
+    petJump.from = petPosition;
+    petGrip = undefined;
+    pet.removeAttribute('data-perched');
+    pet.removeAttribute('data-crouching');
+    pet.setAttribute('data-jumping', '');
+  }
+  const {from} = petJump;
+  const to = grip ? gripPosition(grip) : destination;
+  const t = clamp((timestamp - launch) / duration);
+  const lift = arc * t * (1 - t);
+  placePet(mix(from.x, to.x, t), mix(from.y, to.y, t) - lift);
+  pet.toggleAttribute('data-reaching', Boolean(grip && t > .73));
+  pet.style.setProperty('--pet-lift', lift + 'px');
+  pet.style.setProperty('--pet-shadow-size', 1 - lift / 160);
+  pet.style.setProperty('--pet-shadow-opacity', 1 - lift / 115);
+  if (t < 1) return;
+  finishPetJump();
+  petGrip = grip;
+  if (grip) {
+    lastPetGrip = grip;
+    pet.dataset.perched = grip.dataset.side || 'bottom';
+  }
+  pet.dataset.landing = grip ? 'grip' : 'ground';
+}
+
+function updatePetVisibility() {
+  const onHome = window.scrollY <= 1 && (reducedMotion.matches ||
+    (cameraTravel * scrollDistance < 2 && Math.abs(cameraVelocity) * scrollDistance < 14));
+  if (pet.hidden === !onHome) return;
+  if (onHome) {
+    pet.hidden = false;
+    const {x, y} = boundPet(petPosition.x, petPosition.y);
+    placePet(x, y);
+    schedulePetRoam();
+    return;
+  }
+  if (!petGreeting.hidden) setPetGreeting(false);
+  stopPet();
+  pet.hidden = true;
+  petGrip = undefined;
+  petApproachGrip = undefined;
+  pet.removeAttribute('data-perched');
+  pet.removeAttribute('data-landing');
+}
+
+function movePet(x, y, duration, onArrival = schedulePetRoam) {
+  const start = pet.style.transform;
+  pet.dataset.facing = x < petPosition.x ? 'left' : 'right';
+  placePet(x, y);
+  pet.setAttribute('data-running', '');
+  petRun = pet.animate([{transform: start}, {transform: pet.style.transform}], {
+    duration, easing: 'cubic-bezier(.2,.36,.7,1)'
+  });
+  petRun.onfinish = () => {
+    petRun = undefined;
+    pet.removeAttribute('data-running');
+    onArrival();
+  };
+}
+
+function choosePetMovement() {
+  if (petGrip) {
+    const direction = petGrip.dataset.side === 'right' || Math.random() < .5 ? 1 : -1;
+    jumpPet(boundPet(petPosition.x + direction * (42 + Math.random() * 65), petPosition.y + 44 + Math.random() * 65));
+    return;
+  }
+
+  const availableGrips = petGrips.filter(grip => {
+    const {x, y} = gripPosition(grip);
+    return x >= 4 && x + petToggle.offsetWidth <= field.clientWidth - 4 &&
+      y >= 86 && y + petToggle.offsetHeight <= field.clientHeight - 8;
+  });
+  const approachGrip = petApproachGrip;
+  petApproachGrip = undefined;
+  if (availableGrips.includes(approachGrip)) {
+    const target = gripPosition(approachGrip);
+    if (Math.hypot(target.x - petPosition.x, target.y - petPosition.y) < 160) {
+      jumpPet(target, approachGrip);
+      return;
+    }
+  }
+
+  const move = Math.random();
+  if (move < .36 && availableGrips.length) {
+    const nearby = availableGrips.filter(grip => grip !== lastPetGrip);
+    const choices = nearby.length && Math.random() < .7 ? nearby : availableGrips;
+    const grip = choices[Math.floor(Math.random() * choices.length)];
+    const {x, y} = gripPosition(grip);
+    const side = grip.dataset.side === 'right' || x < petPosition.x ? 1 : -1;
+    const approach = boundPet(x + side * (45 + Math.random() * 45), y + 54 + Math.random() * 44);
+    const distance = Math.hypot(approach.x - petPosition.x, approach.y - petPosition.y);
+    const leap = () => jumpPet(gripPosition(grip), grip);
+    if (distance > 32) {
+      movePet(approach.x, approach.y, Math.max(240, distance * 2.7), () => {
+        petApproachGrip = grip;
+        schedulePetRoam();
+      });
+    } else leap();
+    return;
+  }
+
+  const hopping = move < .64;
+  const distance = hopping ? 48 + Math.random() * 55 : 115 + Math.random() * 205;
+  const vertical = (Math.random() - .5) * (hopping ? 34 : 130);
+  const direction = Math.random() < .5 ? -1 : 1;
+  let target = boundPet(petPosition.x + direction * distance, petPosition.y + vertical);
+  if (Math.abs(target.x - petPosition.x) < distance * .5) {
+    target = boundPet(petPosition.x - direction * distance, petPosition.y + vertical);
+  }
+  if (hopping) {
+    jumpPet(target);
+    return;
+  }
+  const runLength = Math.hypot(target.x - petPosition.x, target.y - petPosition.y);
+  movePet(target.x, target.y, Math.max(320, runLength * 3.2));
+}
+
+function schedulePetRoam() {
+  if (pet.hidden || petRoamTimer || petRun || petJump || petWelcomeTimer || reducedMotion.matches ||
+      pet.hasAttribute('data-landing') ||
+      !petGreeting.hidden || petToggle.matches(':hover, :focus-visible') || document.hidden ||
+      document.querySelector('dialog[open]')) return;
+  if (!petGrip) {
+    petGroomTimer = window.setTimeout(() => {
+      pet.dataset.grooming = Math.random() < .5 ? 'left' : 'right';
+    }, 4500 + Math.random() * 3000);
+  }
+  petRoamTimer = window.setTimeout(() => {
+    petRoamTimer = undefined;
+    choosePetMovement();
+  }, petRestTime + Math.random() * petRestVariation);
+}
+
+function setPetGreeting(open) {
+  window.clearTimeout(petWelcomeTimer);
+  window.clearTimeout(petSpeechTimer);
+  petWelcomeTimer = undefined;
+  if (open) {
+    if (!petJump) stopPet();
+    try {
+      localStorage.setItem(petWelcomeKey, '1');
+    } catch {
+      // The greeting still works when the browser blocks storage.
+    }
+    petSpeechTimer = window.setTimeout(() => setPetGreeting(false), 7500);
+  }
+  petGreeting.hidden = !open;
+  petToggle.setAttribute('aria-expanded', String(open));
+  if (!open) schedulePetRoam();
+}
+
+pet.hidden = false;
+const petHomePosition = () => boundPet(petMargin, field.clientHeight);
+const petHome = petHomePosition();
+placePet(petHome.x, petHome.y);
+updatePetVisibility();
+petToggle.addEventListener('animationend', event => {
+  if (event.animationName === 'pet-groom') pet.removeAttribute('data-grooming');
+  if (event.animationName === 'pet-land' || event.animationName === 'pet-catch') {
+    pet.removeAttribute('data-landing');
+    schedulePetRoam();
+  }
+});
+petToggle.addEventListener('click', () => setPetGreeting(petGreeting.hidden));
+petToggle.addEventListener('pointerenter', event => {
+  if (event.pointerType === 'mouse' && !petWelcomeTimer && !petJump) stopPet();
+});
+petToggle.addEventListener('pointerleave', schedulePetRoam);
+petToggle.addEventListener('focus', () => {
+  if (petToggle.matches(':focus-visible') && !petJump) stopPet();
+});
+petToggle.addEventListener('blur', schedulePetRoam);
+field.addEventListener('pointermove', event => {
+  if (event.pointerType !== 'mouse' || pet.hidden || petRun || petJump || reducedMotion.matches) return;
+  const bounds = petToggle.getBoundingClientRect();
+  const offset = event.clientX - (bounds.left + bounds.width / 2);
+  const gaze = offset < -24 ? 'left' : offset > 24 ? 'right' : 'center';
+  if (pet.dataset.gaze !== gaze) pet.dataset.gaze = gaze;
+});
+field.addEventListener('pointerleave', () => delete pet.dataset.gaze);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !petGreeting.hidden && !document.querySelector('dialog[open]')) setPetGreeting(false);
+});
+
+let showPetWelcome = true;
+try {
+  showPetWelcome = !localStorage.getItem(petWelcomeKey);
+} catch {
+  // The cat still works when the browser blocks storage.
+}
+if (showPetWelcome && !location.hash) {
+  if (!reducedMotion.matches && !pet.hidden) {
+    const {x, y} = boundPet(petHome.x + 110 + Math.random() * 155, petHome.y - Math.random() * 36);
+    placePet(x, y);
+    movePet(petHome.x, petHome.y, 935);
+  }
+  petWelcomeTimer = window.setTimeout(() => {
+    petWelcomeTimer = undefined;
+    if (!pet.hidden && !document.querySelector('dialog[open]')) setPetGreeting(true);
+    else schedulePetRoam();
+  }, reducedMotion.matches ? 0 : 1000);
+} else {
+  schedulePetRoam();
+}
+
+window.addEventListener('scroll', updatePetVisibility, {passive: true});
+window.addEventListener('resize', () => {
+  stopPet();
+  if (pet.hidden) return;
+  const {x, y} = boundPet(petPosition.x, petPosition.y);
+  placePet(x, y);
+  schedulePetRoam();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopPet();
+  else schedulePetRoam();
+});
+reducedMotion.addEventListener('change', () => {
+  if (reducedMotion.matches) {
+    stopPet();
+    petGrip = undefined;
+    petApproachGrip = undefined;
+    pet.removeAttribute('data-perched');
+    pet.removeAttribute('data-landing');
+    const {x, y} = petHomePosition();
+    placePet(x, y);
+  }
+  updatePetVisibility();
+  schedulePetRoam();
+});
 
 const aboutCard = document.querySelector('.about-card');
 const knitCard = document.querySelector('.knit-card');
@@ -254,6 +591,8 @@ for (const link of document.querySelectorAll('[data-open-card]')) {
       showQuickBio(false);
       setAboutLoading(Boolean(shutter));
     }
+    if (!petGreeting.hidden) setPetGreeting(false);
+    stopPet();
     card.showModal();
     if (chip) window.scrollTo({top: cardScrollPosition, behavior: 'instant'});
     if (shutter) unfoldAbout(shutter);
@@ -277,5 +616,6 @@ for (const card of Object.values(projectCards)) {
       projectScene(cameraTravel);
     }
     cardTrigger.focus({preventScroll: true});
+    schedulePetRoam();
   });
 }

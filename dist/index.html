@@ -6,8 +6,8 @@
   <meta name="description" content="Software and experiments by deeeznuts.me.">
   <title>deeeznuts.me — Software &amp; experiments</title>
   <link rel="icon" href="assets/favicon.png">
-  <link rel="stylesheet" href="style.css?v=ambient-moon">
-  <script src="orbit-room.js?v=ambient-moon" defer></script>
+  <link rel="stylesheet" href="style.css?v=milo">
+  <script src="orbit-room.js?v=milo" defer></script>
   <script src="github-contributions.js" defer></script>
 </head>
 <body>
@@ -23,7 +23,7 @@
     <section class="opening" aria-label="Explore the site">
       <div class="field">
         <a class="object memory" data-depth=".86" href="https://knit.deeeznuts.me/" data-open-card="knit" aria-haspopup="dialog" aria-label="Explore Knitt">
-          <span class="float chip"><i></i><i></i><i></i></span>
+          <span class="float chip"><i></i><i></i><i></i><span class="pet-grip" aria-hidden="true"></span></span>
           <span class="object-label">Knitt ↗</span>
         </a>
         <div class="object glow" data-depth="1.22" aria-hidden="true">
@@ -33,6 +33,7 @@
           <span class="float floppy" aria-hidden="true">
             <span class="floppy-shutter"></span>
             <span class="floppy-label">about me</span>
+            <span class="pet-grip" data-side="right" aria-hidden="true"></span>
           </span>
           <span class="object-label">About ↗</span>
         </a>
@@ -44,6 +45,15 @@
         <div class="object artifact shard" data-depth="3.44" aria-hidden="true"><span class="float"></span></div>
         <div class="object artifact cobalt" data-depth="3.8" aria-hidden="true"><span class="float"></span></div>
         <div class="object artifact afterglow" data-depth="4.17" aria-hidden="true"><span class="float"></span></div>
+        <div class="pet" hidden>
+          <button class="pet-toggle" type="button" aria-label="Milo, Ram’s cat" aria-expanded="false" aria-controls="pet-greeting">
+            <span class="pet-cat" aria-hidden="true"></span>
+          </button>
+          <aside class="pet-greeting" id="pet-greeting" aria-label="A welcome from Milo" hidden>
+            <p><strong>Hi, I’m Milo, Ram’s cat!</strong></p>
+            <p>Tap the floppy disk for About Me, or scroll to see his projects.</p>
+          </aside>
+        </div>
         <a class="explore" href="#about">Scroll to explore <span aria-hidden="true">↓</span></a>
       </div>
     </section>
